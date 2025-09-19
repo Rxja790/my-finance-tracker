@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وڪيل احمد چنہ جو حثاب ڪتاب</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        /*
+        To use your MB SINDHI font, replace 'path/to/your/MBSindhi.woff2'
+        with the correct file path or URL for your font file.
+        */
+        @font-face {
+            font-family: 'MBSindhi';
+            src: url('path/to/your/MBSindhi.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        body {
+            font-family: 'MBSindhi', sans-serif; /* Use the new font with a fallback */
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+            direction: rtl; /* Right-to-left for Arabic/Sindhi script */
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        h2 {
+            margin-top: 30px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 5px;
+        }
+
+        .summary-box {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+        }
+
+        .summary-item h3 {
+            margin: 0;
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+
+        .summary-item p {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 5px 0 0;
+        }
+
+        #gave-total { color: #e74c3c; } /* Raja Send */
+        #took-total { color: #27ae60; } /* Expenses */
+        #balance-total { color: #2980b9; } /* Remaining */
+
+        form {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        form input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            text-align: right;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+
+        #raja-send-btn {
+            background-color: #e74c3c;
+        }
+        #raja-send-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        #expenses-btn {
+            background-color: #27ae60;
+        }
+        #expenses-btn:hover {
+            background-color: #229954;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #bdc3c7;
+            color: #2c3e50;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>وڪيل احمد چنہ جو حثاب ڪتاب</h1>
+    <div class="summary-box">
+        <div class="summary-item">
+            <h3>راجا موڪليا</h3>
+            <p id="gave-total">Rs.0</p>
+        </div>
+        <div class="summary-item">
+            <h3>گھر جو خرچ</h3>
+            <p id="took-total">Rs.0</p>
+        </div>
+        <div class="summary-item">
+            <h3>باقي پئسا</h3>
+            <p id="balance-total">Rs.0</p>
+        </div>
+    </div>
+
+    <h2>نئون حثاب شامل ڪريو</h2>
+    <form id="transaction-form">
+        <input type="number" id="amount" placeholder="پئسا (Rs.)" required>
+        <input type="text" id="remarks" placeholder="تفصيل" required>
+        <div class="button-group">
+            <button type="button" id="raja-send-btn">راجا موڪليا</button>
+            <button type="button" id="expenses-btn">گھر جو خرچ</button>
+        </div>
+    </form>
+
+    <h2>راجا موڪليا</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>پئسا</th>
+                <th>تفصيل</th>
+                <th>عمل</th>
+            </tr>
+        </thead>
+        <tbody id="gave-list">
+            <!-- "Gave" transactions will be added here -->
+        </tbody>
+    </table>
+
+    <h2>گھر جو خرچ</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>پئسا</th>
+                <th>تفصيل</th>
+                <th>عمل</th>
+            </tr>
+        </thead>
+        <tbody id="took-list">
+            <!-- "Took" transactions will be added here -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const amountInput = document.getElementById('amount');
+        const remarksInput = document.getElementById('remarks');
+        const rajaSendBtn = document.getElementById('raja-send-btn');
+        const expensesBtn = document.getElementById('expenses-btn');
+        const gaveList = document.getElementById('gave-list');
+        const tookList = document.getElementById('took-list');
+        const gaveTotalElement = document.getElementById('gave-total');
+        const tookTotalElement = document.getElementById('took-total');
+        const balanceTotalElement = document.getElementById('balance-total');
+
+        // Register the service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').then(reg => {
+                    console.log('Service worker registered.', reg);
+                }).catch(err => {
+                    console.log('Service worker registration failed: ', err);
+                });
+            });
+        }
+
+        // Load data from Local Storage
+        let gaveTransactions = JSON.parse(localStorage.getItem('gaveTransactions')) || [];
+        let tookTransactions = JSON.parse(localStorage.getItem('tookTransactions')) || [];
+
+        function renderTransactions() {
+            gaveList.innerHTML = '';
+            tookList.innerHTML = '';
+            let gaveTotal = 0;
+            let tookTotal = 0;
+
+            gaveTransactions.forEach((transaction, index) => {
+                const row = document.createElement('tr');
+                // Ensure a valid amount and remarks exist before displaying
+                const amount = transaction.amount !== undefined && !isNaN(parseFloat(transaction.amount)) ? transaction.amount : 0;
+                const remarks = transaction.remarks || '';
+                
+                row.innerHTML = `
+                    <td>Rs.${amount}</td>
+                    <td>${remarks}</td>
+                    <td><button class="delete-btn" data-type="gave" data-index="${index}">Delete</button></td>
+                `;
+                gaveList.appendChild(row);
+                gaveTotal += amount;
+            });
+
+            tookTransactions.forEach((transaction, index) => {
+                const row = document.createElement('tr');
+                // Ensure a valid amount and remarks exist before displaying
+                const amount = transaction.amount !== undefined && !isNaN(parseFloat(transaction.amount)) ? transaction.amount : 0;
+                const remarks = transaction.remarks || '';
+                
+                row.innerHTML = `
+                    <td>Rs.${amount}</td>
+                    <td>${remarks}</td>
+                    <td><button class="delete-btn" data-type="took" data-index="${index}">Delete</button></td>
+                `;
+                tookList.appendChild(row);
+                tookTotal += amount;
+            });
+
+            // Calculate and display totals
+            gaveTotalElement.textContent = `Rs.${gaveTotal}`;
+            tookTotalElement.textContent = `Rs.${tookTotal}`;
+            const balance = tookTotal - gaveTotal;
+            balanceTotalElement.textContent = `Rs.${balance}`;
+        }
+
+        function saveTransactions() {
+            localStorage.setItem('gaveTransactions', JSON.stringify(gaveTransactions));
+            localStorage.setItem('tookTransactions', JSON.stringify(tookTransactions));
+        }
+
+        rajaSendBtn.addEventListener('click', () => {
+            const amount = parseFloat(amountInput.value);
+            const remarks = remarksInput.value;
+            if (amount && amount > 0 && remarks) {
+                gaveTransactions.push({ amount, remarks });
+                saveTransactions();
+                renderTransactions();
+                amountInput.value = '';
+                remarksInput.value = '';
+            }
+        });
+
+        expensesBtn.addEventListener('click', () => {
+            const amount = parseFloat(amountInput.value);
+            const remarks = remarksInput.value;
+            if (amount && amount > 0 && remarks) {
+                tookTransactions.push({ amount, remarks });
+                saveTransactions();
+                renderTransactions();
+                amountInput.value = '';
+                remarksInput.value = '';
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                const index = e.target.dataset.index;
+                const type = e.target.dataset.type;
+
+                if (type === 'gave') {
+                    gaveTransactions.splice(index, 1);
+                } else if (type === 'took') {
+                    tookTransactions.splice(index, 1);
+                }
+
+                saveTransactions();
+                renderTransactions();
+            }
+        });
+
+        renderTransactions();
+    });
+</script>
+
+</body>
+</html>
